@@ -10,13 +10,20 @@ package extracaodevariaveis;
  * DICA: Variáveis extraídas tornam o código mais legível e facilitam a depuração.
  */
 public class CalculadoraPreco {
-    
+
+    public static final double taxaimposto = 5.0;
+
     public double calcularPrecoFinal(double precoBase, int quantidade, double taxaImposto) {
-        return precoBase * quantidade * (1 + taxaImposto) - (precoBase * quantidade * 0.1) + 5.0;
+        double subTotal = precoBase * quantidade;
+        double calculoImposto = subTotal * (1 + taxaImposto);
+        double calculoDesconto = subTotal * 0.1;
+        return calculoImposto - calculoDesconto + taxaimposto;
     }
     
     public boolean podeAplicarDesconto(double preco, int quantidade, boolean clienteVIP) {
-        return (preco > 100 && quantidade > 5) || (clienteVIP && preco > 50);
+        boolean comparaPrecoQte = preco > 100 && quantidade > 5;
+        boolean comparaVipPreco = clienteVIP && preco > 50;
+        return comparaPrecoQte || comparaVipPreco;
     }
 }
 
