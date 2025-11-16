@@ -17,85 +17,92 @@ public class GildedRose {
 
     public void updateQuality() {
         for (int i = 0; i < items.length; i++) {
-            if (!items[i].name.equals(AGED_BRIE)
-                    && !items[i].name.equals(BACKSTAGE_PASSES_TO_A_TAFKAL_80_ETC_CONCERT)
-                    && !items[i].name.equals(CONJURED_MANA_CAKE)
-                    && !items[i].name.equals(ETERNAL_ARTIFACT)) {
-                if (items[i].quality > 0) {
-                    if (!items[i].name.equals(SULFURAS_HAND_OF_RAGNAROS)) {
-                        items[i].quality = items[i].quality - 1;
-                        // Additional degradation for perishable items
-                        if (items[i].name.contains(PERISHABLE)) {
-                            items[i].quality = items[i].quality - 1;
-                        }
+            Item item = items[i];
+            if (!item.name.equals(AGED_BRIE)
+                    && !item.name.equals(BACKSTAGE_PASSES_TO_A_TAFKAL_80_ETC_CONCERT)
+                    && !item.name.equals(CONJURED_MANA_CAKE)
+                    && !item.name.equals(ETERNAL_ARTIFACT)) {
+
+                if (!item.name.equals(SULFURAS_HAND_OF_RAGNAROS)) {
+                    decreaseQuality(item);
+                    // Additional degradation for perishable items
+                    if (item.name.contains(PERISHABLE)) {
+                        decreaseQuality(item);
                     }
                 }
+
             } else {
-                if (items[i].quality < QUALIDADE_MAX) {
-                    items[i].quality = items[i].quality + 1;
-                    if (items[i].name.equals(BACKSTAGE_PASSES_TO_A_TAFKAL_80_ETC_CONCERT)) {
-                        if (items[i].sellIn < SELLIN_MEDIO) {
-                            if (items[i].quality < QUALIDADE_MAX) {
-                                items[i].quality = items[i].quality + 1;
-                            }
-                        }
-                        if (items[i].sellIn < SELLIN_BAIXO) {
-                            if (items[i].quality < QUALIDADE_MAX) {
-                                items[i].quality = items[i].quality + 1;
-                            }
-                        }
-                    } else if (items[i].name.equals(CONJURED_MANA_CAKE)) {
-                        // Conjured items degrade twice as fast
-                        items[i].quality = items[i].quality + 1; // But for quality increase? Wait, adjust logic
-                    } else if (items[i].name.equals(ETERNAL_ARTIFACT)) {
-                        // Increases quality over time, but slowly
-                        if (items[i].sellIn % 2 == 0) {
-                            items[i].quality = items[i].quality + 1;
-                        }
+                increaseQuality(item);
+                if (item.name.equals(BACKSTAGE_PASSES_TO_A_TAFKAL_80_ETC_CONCERT)) {
+                    if (item.sellIn < SELLIN_MEDIO) {
+                        increaseQuality(item);
+                    }
+                    if (item.sellIn < SELLIN_BAIXO) {
+                        increaseQuality(item);
+                    }
+                } else if (item.name.equals(CONJURED_MANA_CAKE)) {
+                    // Conjured items degrade twice as fast
+                    increaseQuality(item); // But for quality increase? Wait, adjust logic
+                } else if (item.name.equals(ETERNAL_ARTIFACT)) {
+                    // Increases quality over time, but slowly
+                    if (item.sellIn % 2 == 0) {
+                        increaseQuality(item);
                     }
                 }
             }
 
-            if (!items[i].name.equals(SULFURAS_HAND_OF_RAGNAROS) && !items[i].name.equals(ETERNAL_ARTIFACT)) {
-                items[i].sellIn = items[i].sellIn - 1;
+            decreaseSellIn(item);
+
+            if (item.sellIn < 0) {
+                handleSellInNegativo(item);
             }
 
-            if (items[i].sellIn < 0) {
-                if (!items[i].name.equals(AGED_BRIE)) {
-                    if (!items[i].name.equals(BACKSTAGE_PASSES_TO_A_TAFKAL_80_ETC_CONCERT)) {
-                        if (items[i].quality > 0) {
-                            if (!items[i].name.equals(SULFURAS_HAND_OF_RAGNAROS)) {
-                                items[i].quality = items[i].quality - 1;
-                                if (items[i].name.equals(CONJURED_MANA_CAKE)) {
-                                    items[i].quality = items[i].quality - 1; // Extra degradation
-                                }
-                                // Handle perishable post-sellIn
-                                if (items[i].name.contains(PERISHABLE)) {
-                                    items[i].quality = items[i].quality - 2;
-                                }
-                            }
-                        }
-                    } else {
-                        items[i].quality = items[i].quality - items[i].quality;
-                    }
-                } else {
-                    if (items[i].quality < QUALIDADE_MAX) {
-                        items[i].quality = items[i].quality + 1;
-                    }
-                }
-                // Additional logic for eternal items after sellIn (though sellIn doesn't change)
-                if (items[i].name.equals(ETERNAL_ARTIFACT) && items[i].quality < QUALIDADE_MAX) {
-                    items[i].quality = items[i].quality + 1;
-                }
-            }
+        }
+    }
 
-            // Ensure quality bounds
-            if (items[i].quality > QUALIDADE_MAX && !items[i].name.equals(SULFURAS_HAND_OF_RAGNAROS)) {
-                items[i].quality = QUALIDADE_MAX;
+    private void handleSellInNegativo(Item item) {
+        if (!item.name.equals(AGED_BRIE)) {
+            if (!item.name.equals(BACKSTAGE_PASSES_TO_A_TAFKAL_80_ETC_CONCERT)) {
+
+                if (!item.name.equals(SULFURAS_HAND_OF_RAGNAROS)) {
+                    decreaseQuality(item);
+                    if (item.name.equals(CONJURED_MANA_CAKE)) {
+                        decreaseQuality(item);
+                    }
+                    // Handle perishable post-sellIn
+                    if (item.name.contains(PERISHABLE)) {
+                        decreaseQuality(item);
+                        decreaseQuality(item);
+                    }
+                }
+
+            } else {
+                item.quality = 0;
             }
-            if (items[i].quality < 0) {
-                items[i].quality = 0;
-            }
+        } else {
+            increaseQuality(item);
+        }
+        // Additional logic for eternal items after sellIn (though sellIn doesn't change)
+        if (item.name.equals(ETERNAL_ARTIFACT)) {
+            increaseQuality(item);
+        }
+    }
+
+    private void decreaseSellIn(Item item) {
+        if (!item.name.equals(SULFURAS_HAND_OF_RAGNAROS) && !item.name.equals(ETERNAL_ARTIFACT)) {
+            item.sellIn = item.sellIn - 1;
+        }
+    }
+
+    private void decreaseQuality(Item item) {
+        if (item.quality > 0) {
+            item.quality = item.quality - 1;
+        }
+    }
+
+    private void increaseQuality(Item item) {
+        if (item.quality < QUALIDADE_MAX) {
+            item.quality = item.quality + 1;
         }
     }
 }
