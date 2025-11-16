@@ -18,38 +18,7 @@ public class GildedRose {
     public void updateQuality() {
         for (int i = 0; i < items.length; i++) {
             Item item = items[i];
-            if (!item.name.equals(AGED_BRIE)
-                    && !item.name.equals(BACKSTAGE_PASSES_TO_A_TAFKAL_80_ETC_CONCERT)
-                    && !item.name.equals(CONJURED_MANA_CAKE)
-                    && !item.name.equals(ETERNAL_ARTIFACT)) {
-
-                if (!item.name.equals(SULFURAS_HAND_OF_RAGNAROS)) {
-                    decreaseQuality(item);
-                    // Additional degradation for perishable items
-                    if (item.name.contains(PERISHABLE)) {
-                        decreaseQuality(item);
-                    }
-                }
-
-            } else {
-                increaseQuality(item);
-                if (item.name.equals(BACKSTAGE_PASSES_TO_A_TAFKAL_80_ETC_CONCERT)) {
-                    if (item.sellIn < SELLIN_MEDIO) {
-                        increaseQuality(item);
-                    }
-                    if (item.sellIn < SELLIN_BAIXO) {
-                        increaseQuality(item);
-                    }
-                } else if (item.name.equals(CONJURED_MANA_CAKE)) {
-                    // Conjured items degrade twice as fast
-                    increaseQuality(item); // But for quality increase? Wait, adjust logic
-                } else if (item.name.equals(ETERNAL_ARTIFACT)) {
-                    // Increases quality over time, but slowly
-                    if (item.sellIn % 2 == 0) {
-                        increaseQuality(item);
-                    }
-                }
-            }
+            updateDailyQuality(item);
 
             decreaseSellIn(item);
 
@@ -60,32 +29,65 @@ public class GildedRose {
         }
     }
 
-    private void handleSellInNegativo(Item item) {
-        if (!item.name.equals(AGED_BRIE)) {
-            if (!item.name.equals(BACKSTAGE_PASSES_TO_A_TAFKAL_80_ETC_CONCERT)) {
-
-                if (!item.name.equals(SULFURAS_HAND_OF_RAGNAROS)) {
-                    decreaseQuality(item);
-                    if (item.name.equals(CONJURED_MANA_CAKE)) {
-                        decreaseQuality(item);
-                    }
-                    // Handle perishable post-sellIn
-                    if (item.name.contains(PERISHABLE)) {
-                        decreaseQuality(item);
-                        decreaseQuality(item);
-                    }
+    private void updateDailyQuality(Item item) {
+        switch (item.name) {
+            case AGED_BRIE:
+                increaseQuality(item);
+                break;
+            case BACKSTAGE_PASSES_TO_A_TAFKAL_80_ETC_CONCERT:
+                increaseQuality(item);
+                if (item.sellIn < SELLIN_MEDIO) {
+                    increaseQuality(item);
                 }
+                if (item.sellIn < SELLIN_BAIXO) {
+                    increaseQuality(item);
+                }
+                break;
+            case CONJURED_MANA_CAKE:
+                decreaseQuality(item);
+                decreaseQuality(item);
+                break;
+            case ETERNAL_ARTIFACT:
+                increaseQuality(item);
+                // Increases quality over time, but slowly
+                if (item.sellIn % 2 == 0) {
+                    increaseQuality(item);
+                }
+                break;
+            case SULFURAS_HAND_OF_RAGNAROS:
+                break;
+            default:
+                decreaseQuality(item);
+                if (item.name.contains(PERISHABLE)) {
+                    decreaseQuality(item);
+                }
+                break;
+        }
+    }
 
-            } else {
+    private void handleSellInNegativo(Item item) {
+
+        switch (item.name) {
+            case AGED_BRIE:
+                increaseQuality(item);
+                break;
+            case BACKSTAGE_PASSES_TO_A_TAFKAL_80_ETC_CONCERT:
                 item.quality = 0;
-            }
-        } else {
-            increaseQuality(item);
+                break;
+            case SULFURAS_HAND_OF_RAGNAROS:
+                break;
+            default:
+                decreaseQuality(item);
+                if (item.name.equals(CONJURED_MANA_CAKE)) {
+                    decreaseQuality(item);
+                }
+                if (item.name.contains(PERISHABLE)) {
+                    decreaseQuality(item);
+                    decreaseQuality(item);
+                }
+                break;
         }
-        // Additional logic for eternal items after sellIn (though sellIn doesn't change)
-        if (item.name.equals(ETERNAL_ARTIFACT)) {
-            increaseQuality(item);
-        }
+
     }
 
     private void decreaseSellIn(Item item) {
